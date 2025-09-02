@@ -1,0 +1,2 @@
+
+mvn release:clean release:prepare release:perform -DscmCommentPrefix="-BUILD VERSION-" -Darguments="-DskipTests -Dmaven.javadoc.skip=true" -DpreparationGoals="" -Dresume=false -DdryRun=false

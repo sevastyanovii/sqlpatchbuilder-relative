@@ -1,0 +1,3 @@
+-- checking compatable version...
+
+CALL GL_SYS_CHECK_VERSION('${version.module}', '${version.applyedTo}');

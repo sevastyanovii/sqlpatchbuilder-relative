@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<trunk xmlns="www.sqlpatchbuilder.org"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="www.sqlpatchbuilder.org xsd/trunk.xsd">
+    <module>RtdmAdp</module>
+    <version>1.0.18</version>
+    <applyedTo>
+        <version>1.0.17</version>
+    </applyedTo>
+    <defaultSchema>RTDM_MAIN</defaultSchema>
+
+    <!-- TODO ВНИМАНИЕ!!! ПРИ СБОРКЕ РЕЛИЗА УБЕРИ ТЕСТОВЫЙ КОД !!! ВНИМАТЕЛЬНО! ТОЛЬКО *test* -->
+
+    <item itemName="it1.0.18-001">
+        <file>SQL/FCCHS/PKG_CRE_FCCHS_UNLOAD.sql</file>
+    </item>
+
+<!-- TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST -->
+
+    <item itemName="it1.0.18-test-001">
+        <file>SQL/FCCHS/TEST/TEST_PKG_CRE_FCCHS_UNLOAD.sql</file>
+    </item>
+
+</trunk>

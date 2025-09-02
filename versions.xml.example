@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<versions xmlns="www.sqlpatchbuilder.org"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="www.sqlpatchbuilder.org xsd/versions.xsd">
+
+    <release>
+        <module>RtdmAdp</module>
+        <version>1.0.17</version>
+        <applyedTo>
+            <version>1.0.16</version>
+        </applyedTo>
+        <defaultSchema>RTDM_MAIN</defaultSchema>
+        <item itemName="it1.0.17-010-cre1">
+            <file>SQL/FCCHS/PKG_CRE_FCCHS_UNLOAD.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/FCCHS/PKG_CRE_FCCHS_UNLOAD.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-012-cre1">
+            <file>SQL/FCCHS/fcchs_cre_dic.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/FCCHS/fcchs_cre_dic.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-011-cre1">
+            <file>SQL/ETL/PKG_ETL_GROUP.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/ETL/PKG_ETL_GROUP.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-003-view">
+            <body>create or replace view CL_NSLR_XSL_21 as select * from RTDM4SASCS.CL_NSLR_XSL_21;</body>
+            <rollback>
+                <body>drop view CL_NSLR_XSL_21;</body>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-004-view">
+            <body>create or replace view RANK_VARIABLES as select * from RTDM4SASCS.RANK_VARIABLES;</body>
+            <rollback>
+                <body>drop view RANK_VARIABLES;</body>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-003">
+            <file>SQL/PKG/SASCS/PKG_SRC_SASCS.sql</file>
+            <rollback>
+                <body>drop package PKG_SRC_SASCS;</body>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-004">
+            <file>SQL/VIEW/V_EXTERNAL_RESOURCE.sql</file>
+            <onSqlError>CONTINUE</onSqlError>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/VIEW/V_EXTERNAL_RESOURCE.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-005">
+            <file>SQL/ETL/PKG_ETL_CREATE_TAB.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/ETL/PKG_ETL_CREATE_TAB.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-006">
+            <file>SQL/PKG/SASCS/sascs_init.sql</file>
+            <rollback>
+                <body>
+                    <![CDATA[
+update (
+    select * from etl_group where id_group in ('SRC_RANK_VARIABLES', 'SRC_CL_NSLR_XSL_21', 'TRG_SASCS')
+) set enabled = '0';
+
+begin
+    for nn in (
+        select * from user_scheduler_jobs where
+        job_name like '%SRC_CL_NSLR_XSL_21%' or
+        job_name like '%SRC_RANK_VARIABLES%' or
+        job_name like '%TRG_SASCS%'
+        ) loop
+        dbms_scheduler.disable(nn.job_name);
+    end loop;
+end;
+/
+
+commit;
+]]>
+                </body>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-007-ext_load-001">
+            <body>alter table ext_load drop constraint CH_EXT_LOAD_TABLE_NAME;</body>
+            <onSqlError>CONTINUE</onSqlError>
+        </item>
+        <item itemName="it1.0.17-007-ext_load-002">
+            <table>SQL/ETL/TABLES/PDN/EXT_LOAD.xml</table>
+        </item>
+        <item itemName="it1.0.17-007-ext_load-003">
+            <file>SQL/PKG/SASCS/PKG_TRG_SASCS.sql</file>
+            <rollback>
+                <body>drop package PKG_TRG_SASCS;</body>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-007-ext_load-004">
+            <file>SQL/ADM/PKG_USRADM.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/ADM/PKG_USRADM.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-007-ext_load-005">
+            <body>
+                <![CDATA[
+declare
+	c_idprp constant RTSYS_PRPRP.ID_PRP%type := 'sascs.storage.depth';
+begin
+	INSERT INTO RTSYS_PRPRP(ID_PRP, ID_PRN, REQUIRED, PRPTP, DESCRP, NUMBER_VALUE)
+	VALUES (c_idprp, 'root', 'Y', 'NUMBER_TYPE', 'SAS Scoring history depth', 365);
+	commit;
+exception
+    when dup_val_on_index then
+        dbms_output.put_line('Key "'||c_idprp||'" is already exists');
+end;
+/
+]]>
+            </body>
+        </item>
+        <item itemName="it1.0.17-008-ext_load-004">
+            <file>SQL/PKG/SASCS/PKG_LOAD_SASCS.sql</file>
+            <rollback>
+                <body>drop package PKG_LOAD_SASCS;</body>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-009-ext_load-004">
+            <file>SQL/ETL/PDN/PKGPDN_EXT_LOADSTART.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/ETL/PDN/PKGPDN_EXT_LOADSTART.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-010-leftjoin">
+            <file>SQL/PKG/PDN/V_SMX_CARD_LIMIT.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/PKG/PDN/V_SMX_CARD_LIMIT.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-011-leftjoin">
+            <file>SQL/PKG/PDN/V_PMX_CARD_LONG.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/PKG/PDN/V_PMX_CARD_LONG.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-000">
+            <body>
+                <![CDATA[
+    declare
+        procedure check_view(a_view_name user_views.view_name%type) is
+          l_cnt number := 0;
+        begin
+          select count(1) into l_cnt  from user_objects where object_name = upper(trim(a_view_name)) and object_type in ('VIEW', 'SYNONYM');
+          if (l_cnt = 0) then
+            raise_application_error(-20000, 'View name "'||a_view_name||'" does not exists');
+          else
+            dbms_output.put_line('View/Synonym name "'||a_view_name||'" has checked');
+          end if;
+        end;
+    begin
+        check_view('V_EXTERNAL_RESOURCE');
+        check_view('CL_NSLR_XSL_21');
+        check_view('RANK_VARIABLES');
+    end;
+    /
+    ]]>
+            </body>
+        </item>
+        <item itemName="it1.0.17-020">
+            <body>
+                <![CDATA[
+exec PKG_ETL_GROUP.recreate_group_jobs('TRG_SASCS', true, sysdate + 1/24);
+exec PKG_ETL_GROUP.recreate_group_jobs('SRC_RANK_VARIABLES', true, sysdate + 1/24);
+exec PKG_ETL_GROUP.recreate_group_jobs('SRC_CL_NSLR_XSL_21', true, sysdate + 1/24);
+
+    ]]>
+            </body>
+        </item>
+        <item itemName="it1.0.17-021">
+            <file>SQL/FCCHS/PKG_FCCHS_UNLOAD.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/FCCHS/PKG_FCCHS_UNLOAD.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-022">
+            <body>
+                <![CDATA[
+declare
+    c_idprp constant RTSYS_PRPRP.ID_PRP%type := 'ntf.fcchs.allowed';
+begin
+    INSERT INTO RTSYS_PRPRP(ID_PRP, ID_PRN, REQUIRED, PRPTP, DESCRP, BOOLEAN_VALUE)
+    VALUES (c_idprp, 'root', 'Y', 'BOOLEAN_TYPE', 'Отправка нотификации по выгруженным файлам NBX*', 'false');
+    commit;
+exception
+    when dup_val_on_index then
+        dbms_output.put_line('Key "'||c_idprp||'" is already exists');
+end;
+/
+]]>
+            </body>
+        </item>
+        <item itemName="it1.0.17-023">
+            <file>SQL/ETL/PKG_ETL_ARCHIVE.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/ETL/PKG_ETL_ARCHIVE.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-024">
+            <file>SQL/BATCH/PKG_BATCH.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/BATCH/PKG_BATCH.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-025">
+            <file>SQL/FORDWH/PDN/PKG_DWHU_PDN.sql</file>
+            <rollback>
+                <command>git show origin/branch_sas-rtdm-adapter-sql-1.0.16:./SQL/FORDWH/PDN/PKG_DWHU_PDN.sql</command>
+            </rollback>
+        </item>
+        <item itemName="it1.0.17-026">
+            <body>
+                grant execute on PKG_LOAD_SASCS to RTDM4SASCS;
+                grant select on EXT_LOAD to RTDM4SASCS;
+            </body>
+        </item>
+
+    </release>
+
+</versions>
