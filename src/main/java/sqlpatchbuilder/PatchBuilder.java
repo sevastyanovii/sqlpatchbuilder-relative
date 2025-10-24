@@ -114,7 +114,8 @@ public class PatchBuilder {
     private String getCaption(Path parent, FileItem item) {
         switch (item.getItemType()) {
             case FILE: return format("item '%s', type '%s', file '%s'"
-                    , item.getItemName(), item.getItemType(), parent.relativize(item.getFile().toPath()));
+                    , item.getItemName(), item.getItemType()
+                    , item.isRelative() ? parent.relativize(item.getFile().toPath()) : item.getFile().toPath());
             case INLINE: return format("item '%s', type '%s', file '%s'", item.getItemName(), item.getItemType(), "");
             case TABLE: return format("item '%s', type '%s', file '%s'"
                     , item.getItemName(), item.getItemType(), item.getItemString());

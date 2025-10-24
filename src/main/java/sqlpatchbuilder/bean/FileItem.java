@@ -19,20 +19,24 @@ public class FileItem {
     private final ItemType itemType;
     private final File file;
     private final String itemString;
+    private final boolean relative;
     private List<BackupObject> backupObjects;
     private OnSqlError onSqlError;
     private Item patchItem;
 
-    public FileItem(String itemName, ItemType itemType, File file, String itemString, OnSqlError onSqlError) {
+    private FileItem(String itemName, ItemType itemType, File file, String itemString, boolean relative, OnSqlError onSqlError) {
         this.itemName = itemName;
         this.itemType = itemType;
         this.file = file;
         this.itemString = itemString;
+        this.relative = relative;
         this.onSqlError = onSqlError;
     }
 
     public FileItem(Item patchItem, ItemType itemType, File tempFile) {
-        this(patchItem.getItemName(), itemType, tempFile, patchItem.getFile()
+        this(patchItem.getItemName(), itemType, tempFile
+                , patchItem.getFile() != null ? patchItem.getFile().getValue() : null
+                , patchItem.getFile() != null ? patchItem.getFile().isRelative() : false
                 , new OnSqlError(patchItem.getOnSqlError()));
         this.patchItem = patchItem;
     }
@@ -72,5 +76,9 @@ public class FileItem {
 
     public RollbackActionType getRollbackType() {
         return patchItem.getRollback();
+    }
+
+    public boolean isRelative() {
+        return relative;
     }
 }

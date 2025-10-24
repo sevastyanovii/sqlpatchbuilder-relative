@@ -35,7 +35,7 @@
         <xsd:complexType>
             <xsd:sequence>
                 <xsd:choice>
-                    <xsd:element name="file" type="xsd:string"/>
+                    <xsd:element name="file" type="FileType"/>
                     <xsd:element name="body" type="xsd:string"/>
                     <xsd:element name="table" type="xsd:string"/>
                 </xsd:choice>
@@ -46,6 +46,14 @@
             <xsd:attribute name="itemName" type="xsd:ID" use="required"/>
         </xsd:complexType>
     </xsd:element>
+
+    <xsd:complexType name="FileType">
+        <xsd:simpleContent>
+            <xsd:extension base="xsd:string">
+                <xsd:attribute name="relative" type="xsd:boolean" default="true"/>
+            </xsd:extension>
+        </xsd:simpleContent>
+    </xsd:complexType>
 
     <xsd:complexType name="BackupType">
         <xsd:sequence>

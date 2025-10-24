@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
@@ -64,8 +65,11 @@ public class SqlModuleUtils {
     private static FileItem createFileItem (Configuration configuration, File parentDir
             , Item item, Map<String, Object> rootModel) throws Exception {
         FileItem fileItem;
-        if (!isEmpty(item.getFile())) {
-            fileItem = new FileItem(item, FILE, Paths.get(parentDir.getAbsolutePath() + "/" + item.getFile()).toFile());
+        if (null != item.getFile()) {
+            Path filePath = item.getFile().isRelative()
+                    ? Paths.get(parentDir.getAbsolutePath() + "/" + item.getFile().getValue())
+                    : Paths.get(item.getFile().getValue());
+            fileItem = new FileItem(item, FILE, filePath.toFile());
         } else
         if (!isEmpty(item.getBody())) {
             fileItem = createFileFromBody(item);
